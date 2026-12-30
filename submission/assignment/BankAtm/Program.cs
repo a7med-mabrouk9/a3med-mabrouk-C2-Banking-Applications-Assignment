@@ -30,7 +30,9 @@ while (attempts > 0 && !isAuthenticated)
 
 if (isAuthenticated)
 {
-    decimal balance = 15000;
+    decimal openingBalance = 15000;
+    decimal balance = openingBalance;
+
     int choice = 0;
 
     int dailyWithdrawn = 0;
@@ -182,4 +184,25 @@ if (isAuthenticated)
                 break;
         }
     }
+
+    Console.WriteLine("\n========== ATM SUMMARY ==========");
+    Console.WriteLine($"Opening Balance: {openingBalance} EGP");
+    Console.WriteLine($"Total Withdrawn: {dailyWithdrawn} EGP");
+    Console.WriteLine($"Total Deposited: {totalDeposited} EGP");
+    Console.WriteLine($"Final Balance: {balance} EGP");
+
+    if (balance > openingBalance)
+    {
+        Console.WriteLine("Account Status: Increased");
+    }
+    else if (balance < openingBalance)
+    {
+        Console.WriteLine("Account Status: Decreased");
+    }
+    else
+    {
+        Console.WriteLine("Account Status: Unchanged");
+    }
+
+    Console.WriteLine("=================================");
 }
