@@ -9,8 +9,7 @@ Console.WriteLine("========================================");
 Console.WriteLine("\nEnter Customer Information:\n");
 
 Console.Write("Application Date (DD/MM/YYYY): ");
-DateTime applicationDate = DateTime.ParseExact(
-    Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+DateTime applicationDate = DateTime.ParseExact(Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
 
 Console.Write("Full Name: ");
 string fullName = Console.ReadLine()!;
@@ -22,12 +21,10 @@ Console.Write("Email: ");
 string email = Console.ReadLine()!;
 
 Console.Write("Date of Birth (DD/MM/YYYY): ");
-DateTime dateOfBirth = DateTime.ParseExact(
-    Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+DateTime dateOfBirth = DateTime.ParseExact(Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
 
 Console.Write("Employment Start Date (DD/MM/YYYY): ");
-DateTime employmentStartDate = DateTime.ParseExact(
-    Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+DateTime employmentStartDate = DateTime.ParseExact(Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
 
 Console.Write("Monthly Net Income: ");
 decimal monthlyIncome = decimal.Parse(Console.ReadLine()!);
@@ -311,5 +308,147 @@ else
     else
     {
         Console.WriteLine("Both plans have the same total cost.");
+    }
+
+    // ELIGIBILITY ASSESSMENT
+
+    Console.WriteLine("\n========================================");
+    Console.WriteLine("       ELIGIBILITY ASSESSMENT");
+    Console.WriteLine("========================================");
+
+    bool ageEligible = age >= 21 && age <= 60;
+    bool incomeEligible = monthlyIncome >= 5000;
+    bool employmentEligible = employmentMonths >= 6;
+    bool durationEligible = duration >= 6 && duration <= 60;
+    bool amountEligible = financingAmount <= 500000;
+    bool dtiEligible = updatedDTI <= 40;
+    bool remainingIncomeEligible = remainingIncome >= 2000;
+
+    int failedConditions = 0;
+
+    if (!ageEligible)
+        failedConditions++;
+
+    if (!incomeEligible)
+        failedConditions++;
+
+    if (!employmentEligible)
+        failedConditions++;
+
+    if (!durationEligible)
+        failedConditions++;
+
+    if (!amountEligible)
+        failedConditions++;
+
+    if (!dtiEligible)
+        failedConditions++;
+
+    if (!remainingIncomeEligible)
+        failedConditions++;
+
+    Console.WriteLine("Age Requirement: " +
+        (ageEligible ? "PASSED" : "FAILED"));
+
+    Console.WriteLine("Monthly Income Requirement: " +
+        (incomeEligible ? "PASSED" : "FAILED"));
+
+    Console.WriteLine("Employment Duration Requirement: " +
+        (employmentEligible ? "PASSED" : "FAILED"));
+
+    Console.WriteLine("Financing Duration Requirement: " +
+        (durationEligible ? "PASSED" : "FAILED"));
+
+    Console.WriteLine("Financing Amount Requirement: " +
+        (amountEligible ? "PASSED" : "FAILED"));
+
+    Console.WriteLine("Updated DTI Requirement: " +
+        (dtiEligible ? "PASSED" : "FAILED"));
+
+    Console.WriteLine("Remaining Income Requirement: " +
+        (remainingIncomeEligible ? "PASSED" : "FAILED"));
+
+    // RISK ASSESSMENT
+
+    string riskLevel;
+
+    if (updatedDTI <= 20)
+    {
+        riskLevel = "Low Risk";
+    }
+    else if (updatedDTI <= 30)
+    {
+        riskLevel = "Medium Risk";
+    }
+    else if (updatedDTI <= 40)
+    {
+        riskLevel = "High Risk";
+    }
+    else
+    {
+        riskLevel = "Unacceptable Risk";
+    }
+
+    Console.WriteLine("\n========================================");
+    Console.WriteLine("       RISK ASSESSMENT");
+    Console.WriteLine("========================================");
+
+    Console.WriteLine("Updated DTI: " +
+        updatedDTI.ToString("N2") + "%");
+
+    Console.WriteLine("Risk Level: " + riskLevel);
+
+    // FINAL DECISION
+
+    Console.WriteLine("\n========================================");
+    Console.WriteLine("       LOAN DECISION");
+    Console.WriteLine("========================================");
+
+    if (failedConditions == 0)
+    {
+        Console.WriteLine("APPLICATION STATUS: APPROVED");
+        Console.WriteLine("Congratulations! Your financing application has been approved.");
+    }
+    else
+    {
+        Console.WriteLine("APPLICATION STATUS: REJECTED");
+        Console.WriteLine("Number of Failed Conditions: " + failedConditions);
+
+        Console.WriteLine("\nReasons for Rejection:");
+
+        if (!ageEligible)
+        {
+            Console.WriteLine("- Customer age must be between 21 and 60 years.");
+        }
+
+        if (!incomeEligible)
+        {
+            Console.WriteLine("- Monthly net income must be at least 5,000.00 EGP.");
+        }
+
+        if (!employmentEligible)
+        {
+            Console.WriteLine("- Employment duration must be at least 6 completed months.");
+        }
+
+        if (!durationEligible)
+        {
+            Console.WriteLine("- Financing duration must be between 6 and 60 months.");
+        }
+
+        if (!amountEligible)
+        {
+            Console.WriteLine("- Requested financing amount must not exceed 500,000.00 EGP.");
+        }
+
+        if (!dtiEligible)
+        {
+            Console.WriteLine("- Updated debt-to-income ratio must not exceed 40.00%.");
+        }
+
+        if (!remainingIncomeEligible)
+        {
+            Console.WriteLine("- Remaining monthly income must be at least 2,000.00 EGP.");
+        }
     }
 }
