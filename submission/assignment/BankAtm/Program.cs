@@ -34,6 +34,8 @@ if (isAuthenticated)
     int choice = 0;
 
     int dailyWithdrawn = 0;
+    decimal totalDeposited = 0;
+
     int notes200 = 20;
     int notes100 = 30;
 
@@ -116,7 +118,59 @@ if (isAuthenticated)
                 break;
 
             case 3:
-                Console.WriteLine("Deposit service will be added next.");
+                Console.Write("Enter number of notes: ");
+
+                if (!int.TryParse(Console.ReadLine(), out int numberOfNotes)
+                    || numberOfNotes <= 0)
+                {
+                    Console.WriteLine("Invalid number of notes!");
+                    break;
+                }
+
+                decimal depositedAmount = 0;
+
+                for (int i = 1; i <= numberOfNotes; i++)
+                {
+                    Console.Write($"Enter denomination of note {i} (100 or 200): ");
+
+                    if (!int.TryParse(Console.ReadLine(), out int denomination))
+                    {
+                        Console.WriteLine("Invalid note! Rejected.");
+                        continue;
+                    }
+
+                    if (denomination != 100 && denomination != 200)
+                    {
+                        Console.WriteLine("Only 100 and 200 EGP notes are accepted.");
+                        continue;
+                    }
+
+                    if (depositedAmount + denomination > 20000)
+                    {
+                        Console.WriteLine("Deposit limit of 20000 EGP reached.");
+                        break;
+                    }
+
+                    depositedAmount += denomination;
+                    balance += denomination;
+                    totalDeposited += denomination;
+
+                    if (denomination == 200)
+                    {
+                        notes200++;
+                    }
+                    else
+                    {
+                        notes100++;
+                    }
+
+                    Console.WriteLine("Note accepted!");
+                }
+
+                Console.WriteLine("\nDeposit completed!");
+                Console.WriteLine($"Deposited amount: {depositedAmount} EGP");
+                Console.WriteLine($"Current balance: {balance} EGP");
+
                 break;
 
             case 4:
