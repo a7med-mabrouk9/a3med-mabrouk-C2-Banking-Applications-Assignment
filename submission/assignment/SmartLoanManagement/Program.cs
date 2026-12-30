@@ -9,7 +9,8 @@ Console.WriteLine("========================================");
 Console.WriteLine("\nEnter Customer Information:\n");
 
 Console.Write("Application Date (DD/MM/YYYY): ");
-DateTime applicationDate = DateTime.ParseExact(Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+DateTime applicationDate = DateTime.ParseExact(
+    Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
 
 Console.Write("Full Name: ");
 string fullName = Console.ReadLine()!;
@@ -21,10 +22,12 @@ Console.Write("Email: ");
 string email = Console.ReadLine()!;
 
 Console.Write("Date of Birth (DD/MM/YYYY): ");
-DateTime dateOfBirth = DateTime.ParseExact(Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+DateTime dateOfBirth = DateTime.ParseExact(
+    Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
 
 Console.Write("Employment Start Date (DD/MM/YYYY): ");
-DateTime employmentStartDate = DateTime.ParseExact(Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+DateTime employmentStartDate = DateTime.ParseExact(
+    Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
 
 Console.Write("Monthly Net Income: ");
 decimal monthlyIncome = decimal.Parse(Console.ReadLine()!);
@@ -44,7 +47,8 @@ int duration = int.Parse(Console.ReadLine()!);
 Console.Write("Annual Interest Rate: ");
 decimal annualInterestRate = decimal.Parse(Console.ReadLine()!);
 
-// Clean customer information
+// CLEAN CUSTOMER INFORMATION
+
 TextInfo textInfo = CultureInfo.InvariantCulture.TextInfo;
 
 fullName = textInfo.ToTitleCase(fullName.Trim().ToLower());
@@ -53,6 +57,7 @@ email = email.Trim().ToLower();
 string emailProvider = email.Substring(email.IndexOf('@') + 1);
 
 // VALIDATION
+
 string errorMessage = "";
 
 if (nationalId.Length != 14 || !ulong.TryParse(nationalId, out _))
@@ -97,12 +102,15 @@ else if (annualInterestRate < 0)
 }
 
 // RESULT
+
 if (errorMessage != "")
 {
     Console.WriteLine("\n" + errorMessage);
 }
 else
 {
+    // CUSTOMER INFORMATION
+
     int age = applicationDate.Year - dateOfBirth.Year;
 
     if (applicationDate.Month < dateOfBirth.Month ||
@@ -144,4 +152,164 @@ else
     Console.WriteLine("Employment Duration: " + employmentMonths + " months");
 
     Console.WriteLine("\nCustomer information is valid.");
+
+    // FINANCIAL ASSESSMENT
+
+    decimal disposableIncome =
+        monthlyIncome - livingExpenses - existingDebt;
+
+    decimal currentDTI =
+        (existingDebt / monthlyIncome) * 100;
+
+    // FLAT INTEREST PLAN
+
+    decimal flatInterest =
+        financingAmount * annualInterestRate * duration / 1200m;
+
+    decimal flatInstallment =
+        Math.Round(
+            (financingAmount + flatInterest) / duration,
+            2,
+            MidpointRounding.AwayFromZero);
+
+    decimal flatTotalRepayment =
+        financingAmount + flatInterest;
+
+    // REDUCING BALANCE PLAN
+
+    decimal monthlyRate = annualInterestRate / 1200m;
+
+    decimal reducingInstallment;
+
+    if (monthlyRate == 0)
+    {
+        reducingInstallment =
+            Math.Round(
+                financingAmount / duration,
+                2,
+                MidpointRounding.AwayFromZero);
+    }
+    else
+    {
+        decimal power = 1;
+
+        for (int i = 0; i < duration; i++)
+        {
+            power *= (1 + monthlyRate);
+        }
+
+        reducingInstallment =
+            Math.Round(
+                financingAmount * monthlyRate * power / (power - 1),
+                2,
+                MidpointRounding.AwayFromZero);
+    }
+
+    // CALCULATE REDUCING BALANCE INTEREST
+
+    decimal openingBalance = financingAmount;
+    decimal totalReducingInterest = 0;
+
+    for (int month = 1; month <= duration; month++)
+    {
+        decimal interest = Math.Round(
+            openingBalance * monthlyRate,
+            2,
+            MidpointRounding.AwayFromZero);
+
+        decimal principal = reducingInstallment - interest;
+
+        if (month == duration)
+        {
+            principal = openingBalance;
+        }
+
+        openingBalance -= principal;
+        totalReducingInterest += interest;
+    }
+
+    decimal reducingTotalRepayment =
+        financingAmount + totalReducingInterest;
+
+    decimal costDifference =
+        Math.Abs(flatTotalRepayment - reducingTotalRepayment);
+
+    // UPDATED FINANCIAL ASSESSMENT
+
+    decimal totalMonthlyDebt =
+        existingDebt + reducingInstallment;
+
+    decimal updatedDTI =
+        (totalMonthlyDebt / monthlyIncome) * 100;
+
+    decimal remainingIncome =
+        monthlyIncome - livingExpenses - totalMonthlyDebt;
+
+    // DISPLAY FINANCIAL ASSESSMENT
+
+    Console.WriteLine("\n========================================");
+    Console.WriteLine("       FINANCIAL ASSESSMENT");
+    Console.WriteLine("========================================");
+
+    Console.WriteLine("Disposable Income: " +
+        disposableIncome.ToString("N2") + " EGP");
+
+    Console.WriteLine("Current DTI: " +
+        currentDTI.ToString("N2") + "%");
+
+    Console.WriteLine("Reducing Balance Installment: " +
+        reducingInstallment.ToString("N2") + " EGP");
+
+    Console.WriteLine("Total Monthly Debt After Financing: " +
+        totalMonthlyDebt.ToString("N2") + " EGP");
+
+    Console.WriteLine("Updated DTI: " +
+        updatedDTI.ToString("N2") + "%");
+
+    Console.WriteLine("Remaining Monthly Income: " +
+        remainingIncome.ToString("N2") + " EGP");
+
+    // DISPLAY PLAN COMPARISON
+
+    Console.WriteLine("\n========================================");
+    Console.WriteLine("       FINANCING PLAN COMPARISON");
+    Console.WriteLine("========================================");
+
+    Console.WriteLine("\nFLAT INTEREST PLAN");
+
+    Console.WriteLine("Monthly Installment: " +
+        flatInstallment.ToString("N2") + " EGP");
+
+    Console.WriteLine("Total Interest: " +
+        Math.Round(flatInterest, 2, MidpointRounding.AwayFromZero).ToString("N2") + " EGP");
+
+    Console.WriteLine("Total Repayment: " +
+        Math.Round(flatTotalRepayment, 2, MidpointRounding.AwayFromZero).ToString("N2") + " EGP");
+
+    Console.WriteLine("\nREDUCING BALANCE PLAN");
+
+    Console.WriteLine("Monthly Installment: " +
+        reducingInstallment.ToString("N2") + " EGP");
+
+    Console.WriteLine("Total Interest: " +
+        totalReducingInterest.ToString("N2") + " EGP");
+
+    Console.WriteLine("Total Repayment: " +
+        reducingTotalRepayment.ToString("N2") + " EGP");
+
+    Console.WriteLine("\nDifference Between Plans: " +
+        Math.Round(costDifference, 2, MidpointRounding.AwayFromZero).ToString("N2") + " EGP");
+
+    if (flatTotalRepayment < reducingTotalRepayment)
+    {
+        Console.WriteLine("Lower Cost Plan: Flat Interest");
+    }
+    else if (reducingTotalRepayment < flatTotalRepayment)
+    {
+        Console.WriteLine("Lower Cost Plan: Reducing Balance");
+    }
+    else
+    {
+        Console.WriteLine("Both plans have the same total cost.");
+    }
 }
