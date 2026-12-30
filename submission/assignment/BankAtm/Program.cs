@@ -33,6 +33,10 @@ if (isAuthenticated)
     decimal balance = 15000;
     int choice = 0;
 
+    int dailyWithdrawn = 0;
+    int notes200 = 20;
+    int notes100 = 30;
+
     while (choice != 4)
     {
         Console.WriteLine("\n===== BANK ATM =====");
@@ -57,7 +61,58 @@ if (isAuthenticated)
                 break;
 
             case 2:
-                Console.WriteLine("Withdraw service will be added next.");
+                Console.Write("Enter withdrawal amount: ");
+
+                if (!int.TryParse(Console.ReadLine(), out int amount))
+                {
+                    Console.WriteLine("Invalid amount!");
+                    break;
+                }
+
+                if (amount < 100 || amount > 5000)
+                {
+                    Console.WriteLine("Amount must be between 100 and 5000 EGP.");
+                    break;
+                }
+
+                if (amount % 100 != 0)
+                {
+                    Console.WriteLine("Amount must be a multiple of 100.");
+                    break;
+                }
+
+                if (amount > balance)
+                {
+                    Console.WriteLine("Insufficient account balance!");
+                    break;
+                }
+
+                if (dailyWithdrawn + amount > 10000)
+                {
+                    Console.WriteLine("Daily withdrawal limit exceeded!");
+                    break;
+                }
+
+                int required200 = Math.Min(amount / 200, notes200);
+                int remaining = amount - (required200 * 200);
+                int required100 = remaining / 100;
+
+                if (required100 > notes100)
+                {
+                    Console.WriteLine("ATM cannot dispense the exact amount.");
+                    break;
+                }
+
+                balance -= amount;
+                dailyWithdrawn += amount;
+                notes200 -= required200;
+                notes100 -= required100;
+
+                Console.WriteLine("Withdrawal successful!");
+                Console.WriteLine($"200 EGP notes: {required200}");
+                Console.WriteLine($"100 EGP notes: {required100}");
+                Console.WriteLine($"Remaining balance: {balance} EGP");
+
                 break;
 
             case 3:
