@@ -98,7 +98,7 @@ else if (annualInterestRate < 0)
     errorMessage = "Error: Annual interest rate cannot be negative.";
 }
 
-// RESULT
+// MAIN RESULT
 
 if (errorMessage != "")
 {
@@ -242,8 +242,6 @@ else
     decimal remainingIncome =
         monthlyIncome - livingExpenses - totalMonthlyDebt;
 
-    // DISPLAY FINANCIAL ASSESSMENT
-
     Console.WriteLine("\n========================================");
     Console.WriteLine("       FINANCIAL ASSESSMENT");
     Console.WriteLine("========================================");
@@ -266,7 +264,7 @@ else
     Console.WriteLine("Remaining Monthly Income: " +
         remainingIncome.ToString("N2") + " EGP");
 
-    // DISPLAY PLAN COMPARISON
+    // FINANCING PLAN COMPARISON
 
     Console.WriteLine("\n========================================");
     Console.WriteLine("       FINANCING PLAN COMPARISON");
@@ -326,47 +324,21 @@ else
 
     int failedConditions = 0;
 
-    if (!ageEligible)
-        failedConditions++;
+    if (!ageEligible) failedConditions++;
+    if (!incomeEligible) failedConditions++;
+    if (!employmentEligible) failedConditions++;
+    if (!durationEligible) failedConditions++;
+    if (!amountEligible) failedConditions++;
+    if (!dtiEligible) failedConditions++;
+    if (!remainingIncomeEligible) failedConditions++;
 
-    if (!incomeEligible)
-        failedConditions++;
-
-    if (!employmentEligible)
-        failedConditions++;
-
-    if (!durationEligible)
-        failedConditions++;
-
-    if (!amountEligible)
-        failedConditions++;
-
-    if (!dtiEligible)
-        failedConditions++;
-
-    if (!remainingIncomeEligible)
-        failedConditions++;
-
-    Console.WriteLine("Age Requirement: " +
-        (ageEligible ? "PASSED" : "FAILED"));
-
-    Console.WriteLine("Monthly Income Requirement: " +
-        (incomeEligible ? "PASSED" : "FAILED"));
-
-    Console.WriteLine("Employment Duration Requirement: " +
-        (employmentEligible ? "PASSED" : "FAILED"));
-
-    Console.WriteLine("Financing Duration Requirement: " +
-        (durationEligible ? "PASSED" : "FAILED"));
-
-    Console.WriteLine("Financing Amount Requirement: " +
-        (amountEligible ? "PASSED" : "FAILED"));
-
-    Console.WriteLine("Updated DTI Requirement: " +
-        (dtiEligible ? "PASSED" : "FAILED"));
-
-    Console.WriteLine("Remaining Income Requirement: " +
-        (remainingIncomeEligible ? "PASSED" : "FAILED"));
+    Console.WriteLine("Age Requirement: " + (ageEligible ? "PASSED" : "FAILED"));
+    Console.WriteLine("Monthly Income Requirement: " + (incomeEligible ? "PASSED" : "FAILED"));
+    Console.WriteLine("Employment Duration Requirement: " + (employmentEligible ? "PASSED" : "FAILED"));
+    Console.WriteLine("Financing Duration Requirement: " + (durationEligible ? "PASSED" : "FAILED"));
+    Console.WriteLine("Financing Amount Requirement: " + (amountEligible ? "PASSED" : "FAILED"));
+    Console.WriteLine("Updated DTI Requirement: " + (dtiEligible ? "PASSED" : "FAILED"));
+    Console.WriteLine("Remaining Income Requirement: " + (remainingIncomeEligible ? "PASSED" : "FAILED"));
 
     // RISK ASSESSMENT
 
@@ -393,18 +365,18 @@ else
     Console.WriteLine("       RISK ASSESSMENT");
     Console.WriteLine("========================================");
 
-    Console.WriteLine("Updated DTI: " +
-        updatedDTI.ToString("N2") + "%");
-
+    Console.WriteLine("Updated DTI: " + updatedDTI.ToString("N2") + "%");
     Console.WriteLine("Risk Level: " + riskLevel);
 
-    // FINAL DECISION
+    // LOAN DECISION
+
+    bool approved = failedConditions == 0;
 
     Console.WriteLine("\n========================================");
     Console.WriteLine("       LOAN DECISION");
     Console.WriteLine("========================================");
 
-    if (failedConditions == 0)
+    if (approved)
     {
         Console.WriteLine("APPLICATION STATUS: APPROVED");
         Console.WriteLine("Congratulations! Your financing application has been approved.");
@@ -417,38 +389,137 @@ else
         Console.WriteLine("\nReasons for Rejection:");
 
         if (!ageEligible)
-        {
             Console.WriteLine("- Customer age must be between 21 and 60 years.");
-        }
 
         if (!incomeEligible)
-        {
             Console.WriteLine("- Monthly net income must be at least 5,000.00 EGP.");
-        }
 
         if (!employmentEligible)
-        {
             Console.WriteLine("- Employment duration must be at least 6 completed months.");
-        }
 
         if (!durationEligible)
-        {
             Console.WriteLine("- Financing duration must be between 6 and 60 months.");
-        }
 
         if (!amountEligible)
-        {
             Console.WriteLine("- Requested financing amount must not exceed 500,000.00 EGP.");
-        }
 
         if (!dtiEligible)
-        {
             Console.WriteLine("- Updated debt-to-income ratio must not exceed 40.00%.");
-        }
 
         if (!remainingIncomeEligible)
-        {
             Console.WriteLine("- Remaining monthly income must be at least 2,000.00 EGP.");
+    }
+
+    // REPAYMENT SCHEDULE - APPROVED APPLICATIONS ONLY
+
+    if (approved)
+    {
+        Console.WriteLine("\n========================================");
+        Console.WriteLine("       REPAYMENT SCHEDULE");
+        Console.WriteLine("========================================");
+
+        Console.WriteLine("Customer: " + fullName);
+        Console.WriteLine("Customer Reference: " + customerReference);
+        Console.WriteLine("Financing Amount: " + financingAmount.ToString("N2") + " EGP");
+        Console.WriteLine("Annual Interest Rate: " + annualInterestRate.ToString("N2") + "%");
+        Console.WriteLine("Duration: " + duration + " months");
+
+        Console.WriteLine("\nMonth | Due Date   | Opening Balance | Payment | Interest | Principal | Closing Balance");
+        Console.WriteLine("--------------------------------------------------------------------------------------");
+
+        decimal balance = financingAmount;
+        decimal scheduleTotalInterest = 0;
+        decimal scheduleTotalPayments = 0;
+
+        DateTime firstPaymentDate = applicationDate.AddMonths(1);
+        DateTime finalPaymentDate = applicationDate.AddMonths(duration);
+
+        for (int month = 1; month <= duration; month++)
+        {
+            DateTime dueDate = applicationDate.AddMonths(month);
+
+            decimal opening = balance;
+
+            decimal interest = Math.Round(
+                opening * monthlyRate,
+                2,
+                MidpointRounding.AwayFromZero);
+
+            decimal payment = reducingInstallment;
+            decimal principal = payment - interest;
+
+            if (month == duration)
+            {
+                principal = opening;
+                payment = principal + interest;
+            }
+
+            decimal closing = opening - principal;
+
+            if (closing < 0)
+            {
+                closing = 0;
+            }
+
+            balance = closing;
+
+            scheduleTotalInterest += interest;
+            scheduleTotalPayments += payment;
+
+            Console.WriteLine(
+                month.ToString().PadRight(5) + " | " +
+                dueDate.ToString("dd/MM/yyyy").PadRight(10) + " | " +
+                opening.ToString("N2").PadLeft(15) + " | " +
+                payment.ToString("N2").PadLeft(9) + " | " +
+                interest.ToString("N2").PadLeft(8) + " | " +
+                principal.ToString("N2").PadLeft(9) + " | " +
+                closing.ToString("N2").PadLeft(15));
         }
+
+        Console.WriteLine("--------------------------------------------------------------------------------------");
+
+        Console.WriteLine("Total Payments: " +
+            scheduleTotalPayments.ToString("N2") + " EGP");
+
+        Console.WriteLine("Total Interest: " +
+            scheduleTotalInterest.ToString("N2") + " EGP");
+
+        Console.WriteLine("Final Remaining Balance: " +
+            balance.ToString("N2") + " EGP");
+
+        // FINAL LOAN REPORT
+
+        Console.WriteLine("\n========================================");
+        Console.WriteLine("       FINAL LOAN REPORT");
+        Console.WriteLine("========================================");
+
+        Console.WriteLine("Customer Name: " + fullName);
+        Console.WriteLine("Customer Reference: " + customerReference);
+        Console.WriteLine("National ID: " + maskedNationalId);
+        Console.WriteLine("Application Date: " + applicationDate.ToString("dd/MM/yyyy"));
+
+        Console.WriteLine("Application Status: APPROVED");
+        Console.WriteLine("Risk Level: " + riskLevel);
+
+        Console.WriteLine("Financing Amount: " +
+            financingAmount.ToString("N2") + " EGP");
+
+        Console.WriteLine("Monthly Installment: " +
+            reducingInstallment.ToString("N2") + " EGP");
+
+        Console.WriteLine("Total Interest: " +
+            scheduleTotalInterest.ToString("N2") + " EGP");
+
+        Console.WriteLine("Total Repayment: " +
+            scheduleTotalPayments.ToString("N2") + " EGP");
+
+        Console.WriteLine("First Payment Date: " +
+            firstPaymentDate.ToString("dd/MM/yyyy"));
+
+        Console.WriteLine("Final Payment Date: " +
+            finalPaymentDate.ToString("dd/MM/yyyy"));
+
+        Console.WriteLine("Loan Balance After Final Payment: " +
+            balance.ToString("N2") + " EGP");
     }
 }
