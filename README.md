@@ -1,7 +1,8 @@
 
+# Banking Applications Assignment
 
 Name:Ahmed Mabrouk  
-Track: Backend .NET
+Track:Backend.NET
 
 ## Projects
 
@@ -14,15 +15,11 @@ A C# Console Application that collects customer information, calculates loan ins
 ## How to Run
 
 ### Bank ATM
-
-cd submission/assignment/BankAtm
+cd BankAtm
 dotnet run
-
 
 ### Smart Loan Management
-
-cd submission/assignment/SmartLoanManagement
+cd SmartLoanManagement
 dotnet run
 
-
-Framework: .NET 10
+Framework:.NET 10

@@ -163,6 +163,11 @@ else
     decimal flatInterest =
         financingAmount * annualInterestRate * duration / 1200m;
 
+    flatInterest = Math.Round(
+        flatInterest,
+        2,
+        MidpointRounding.AwayFromZero);
+
     decimal flatInstallment =
         Math.Round(
             (financingAmount + flatInterest) / duration,
@@ -228,7 +233,15 @@ else
     decimal reducingTotalRepayment =
         financingAmount + totalReducingInterest;
 
-    decimal costDifference =
+    // ABSOLUTE DIFFERENCES BETWEEN PLANS
+
+    decimal installmentDifference =
+        Math.Abs(flatInstallment - reducingInstallment);
+
+    decimal interestDifference =
+        Math.Abs(flatInterest - totalReducingInterest);
+
+    decimal repaymentDifference =
         Math.Abs(flatTotalRepayment - reducingTotalRepayment);
 
     // UPDATED FINANCIAL ASSESSMENT
@@ -276,10 +289,10 @@ else
         flatInstallment.ToString("N2") + " EGP");
 
     Console.WriteLine("Total Interest: " +
-        Math.Round(flatInterest, 2, MidpointRounding.AwayFromZero).ToString("N2") + " EGP");
+        flatInterest.ToString("N2") + " EGP");
 
     Console.WriteLine("Total Repayment: " +
-        Math.Round(flatTotalRepayment, 2, MidpointRounding.AwayFromZero).ToString("N2") + " EGP");
+        flatTotalRepayment.ToString("N2") + " EGP");
 
     Console.WriteLine("\nREDUCING BALANCE PLAN");
 
@@ -292,8 +305,16 @@ else
     Console.WriteLine("Total Repayment: " +
         reducingTotalRepayment.ToString("N2") + " EGP");
 
-    Console.WriteLine("\nDifference Between Plans: " +
-        Math.Round(costDifference, 2, MidpointRounding.AwayFromZero).ToString("N2") + " EGP");
+    Console.WriteLine("\nABSOLUTE DIFFERENCES BETWEEN PLANS");
+
+    Console.WriteLine("Monthly Installment Difference: " +
+        installmentDifference.ToString("N2") + " EGP");
+
+    Console.WriteLine("Total Interest Difference: " +
+        interestDifference.ToString("N2") + " EGP");
+
+    Console.WriteLine("Total Repayment Difference: " +
+        repaymentDifference.ToString("N2") + " EGP");
 
     if (flatTotalRepayment < reducingTotalRepayment)
     {

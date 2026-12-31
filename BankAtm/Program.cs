@@ -17,11 +17,9 @@ while (attempts > 0 && !isAuthenticated)
     {
         attempts--;
 
-        if (attempts > 0)
-        {
-            Console.WriteLine($"Wrong PIN! You have {attempts} attempts left.");
-        }
-        else
+        Console.WriteLine($"Wrong PIN! You have {attempts} attempts left.");
+
+        if (attempts == 0)
         {
             Console.WriteLine("Access Denied! Your account is locked.");
         }
@@ -35,7 +33,7 @@ if (isAuthenticated)
 
     int choice = 0;
 
-    int dailyWithdrawn = 0;
+    decimal dailyWithdrawn = 0;
     decimal totalDeposited = 0;
 
     int notes200 = 20;
@@ -169,8 +167,16 @@ if (isAuthenticated)
                     Console.WriteLine("Note accepted!");
                 }
 
-                Console.WriteLine("\nDeposit completed!");
-                Console.WriteLine($"Deposited amount: {depositedAmount} EGP");
+                if (depositedAmount == 0)
+                {
+                    Console.WriteLine("No deposit was made.");
+                }
+                else
+                {
+                    Console.WriteLine("\nDeposit completed!");
+                    Console.WriteLine($"Deposited amount: {depositedAmount} EGP");
+                }
+
                 Console.WriteLine($"Current balance: {balance} EGP");
 
                 break;
